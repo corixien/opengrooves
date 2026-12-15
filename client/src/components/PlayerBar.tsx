@@ -4,6 +4,7 @@ import { restart, toggle } from "../audio/playback";
 import type { PlayerState } from "../audio/usePlayer";
 import { useI18n } from "../i18n";
 import { BpmInput } from "./BpmInput";
+import { MixerButton } from "./MixerPopup";
 import { Select } from "./Select";
 
 interface Props {
@@ -52,6 +53,7 @@ export function PlayerBar({ player, bpm, onBpm }: Props) {
           </button>
           <input type="range" min={0} max={1} step={0.01} value={s.metroVol} onChange={(e) => update({ metroVol: Number(e.target.value) })} aria-label={`${t("metronome")} ${t("volume")}`} />
         </div>
+        <MixerButton mix={s.mix} onLevel={player.setMixLevel} onReset={player.resetMix} />
       </div>
 
       <div className="opts">

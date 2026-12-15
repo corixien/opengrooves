@@ -14,7 +14,12 @@ export interface PlayerSettings {
   loop: boolean;
   /** Passes through the groove when looping; 0 = endless. */
   loopCount: number;
+  /** Per-drum volume multipliers (0-1.5); missing = 1. */
+  mix: Mix;
 }
+
+export type Mix = Partial<Record<Instrument, number>>;
+export const MIX_MAX = 1.5;
 
 type Ev =
   | { beat: number; kind: "note"; inst: Instrument; level: Level }
@@ -77,6 +82,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = {
   countInBars: 1,
   loop: true,
   loopCount: 0,
+  mix: {},
 };
 
 class Engine {
@@ -205,7 +211,8 @@ class Engine {
     src.buffer = buf;
     src.playbackRate.value = k.rate;
     const g = ctx.createGain();
-    g.gain.value = k.gain; // soft/medium/hard are separate recordings
+    // soft/medium/hard are separate recordings; the mixer scales each drum on top
+    g.gain.value = k.gain * (this.settings.mix[inst] ?? 1);
     src.connect(g).connect(this.grooveGain);
     if (HATS.includes(inst)) this.chokeOpenHat(t);
     if (RINGING_HATS.includes(inst)) this.openHat = { src, gain: g };

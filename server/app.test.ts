@@ -117,5 +117,5 @@ describe("starter grooves", () => {
     const again = await openDb(undefined, ":memory:", true);
     expect(await again.query("select 1 from grooves")).toHaveLength(STARTERS.length);
     await again.close();
-  });
+  }, 30_000); // two PGlite cold starts plus seeding ~35 grooves exceed the 5 s default
 });

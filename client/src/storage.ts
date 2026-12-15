@@ -1,5 +1,5 @@
-import type { PlayerSettings } from "./audio/engine";
-import type { GrooveInput } from "../../shared/groove";
+import { MIX_MAX, type Mix, type PlayerSettings } from "./audio/engine";
+import { INSTRUMENTS, type GrooveInput } from "../../shared/groove";
 
 const read = <T,>(key: string): T | null => {
   try {
@@ -45,6 +45,27 @@ export const store = {
   /** Volumes are shared by every groove and the list. */
   getVolume: () => ({ grooveVol: 0.9, metroVol: 0.5, ...read<Pick<PlayerSettings, "grooveVol" | "metroVol">>("og.volume") }),
   setVolume: (v: Pick<PlayerSettings, "grooveVol" | "metroVol">) => write("og.volume", v),
+  /** Per-drum mixer levels last for the browser tab's session (survive reloads, not a new tab). */
+  getMix(): Mix {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem("og.mix") ?? "{}") as Record<string, unknown>;
+      const mix: Mix = {};
+      for (const inst of INSTRUMENTS) {
+        const v = raw[inst];
+        if (typeof v === "number" && Number.isFinite(v)) mix[inst] = Math.min(MIX_MAX, Math.max(0, v));
+      }
+      return mix;
+    } catch {
+      return {};
+    }
+  },
+  setMix(mix: Mix) {
+    try {
+      sessionStorage.setItem("og.mix", JSON.stringify(mix));
+    } catch {
+      /* storage full or blocked */
+    }
+  },
   getDraft(): Draft | null {
     const d = read<Draft>("og.draft");
     // drafts saved before denominators existed

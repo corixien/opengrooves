@@ -16,6 +16,6 @@ React + Vite + TS (client/), Express + TS (server/), shared zod schema (shared/g
 - Tags/difficulty are fixed id lists translated in client/src/i18n.ts. Focus options live in DB table focus_options (id, label_de, label_en, sort); admins add rows in Neon (both languages required), defaults seeded on startup (never overwritten). title/author/description are free text, untranslated.
 - Starter grooves (server/starters.ts, ~35 genre classics by author "Opengrooves") are inserted once per database (marker row in app_state; skipped for in-memory test DBs), so admin deletions in Neon stay deleted.
 - Non-owners file delete requests (table delete_requests, cascade on groove delete); admin handles them in Neon. Forks are independent copies (fork_title is a snapshot).
-- Playback is one global engine: it keeps playing across pages (a groove page adopts its own groove), Space toggles it everywhere, only volumes are persisted (og.volume).
+- Playback is one global engine: it keeps playing across pages (a groove page adopts its own groove), Space toggles it everywhere, only volumes are persisted (og.volume). The per-drum mixer levels are kept for the browser tab session only (sessionStorage og.mix).
 - Never run tests/migrations against Neon production (project gentle-morning-60095256, branch production). Local dev uses PGlite only.
 - Design: flat, no transitions/animations, light+dark via CSS vars.

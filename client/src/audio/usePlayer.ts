@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Bar } from "../../../shared/groove";
+import type { Bar, Instrument } from "../../../shared/groove";
 import { store } from "../storage";
 import { DEFAULT_SETTINGS, engine, type PlayerSettings } from "./engine";
 import { tap, usePlayback } from "./playback";
@@ -15,7 +15,7 @@ export type PlayerState = ReturnType<typeof usePlayer>;
 export function usePlayer(bars: Bar[], bpm: number, grooveId: string | null = null) {
   const [settings, setSettings] = useState<Omit<PlayerSettings, "bpm">>(() => {
     const { bpm: _bpm, ...rest } = DEFAULT_SETTINGS;
-    return { ...rest, ...store.getVolume() };
+    return { ...rest, ...store.getVolume(), mix: store.getMix() };
   });
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const pb = usePlayback();
@@ -28,6 +28,10 @@ export function usePlayer(bars: Bar[], bpm: number, grooveId: string | null = nu
   useEffect(() => {
     store.setVolume({ grooveVol: settings.grooveVol, metroVol: settings.metroVol });
   }, [settings.grooveVol, settings.metroVol]);
+
+  useEffect(() => {
+    store.setMix(settings.mix);
+  }, [settings.mix]);
 
   useEffect(() => {
     engine.setBars(bars);
@@ -55,10 +59,14 @@ export function usePlayer(bars: Bar[], bpm: number, grooveId: string | null = nu
   }, []);
   const getPosition = useCallback(() => engine.getPosition(), []);
   const update = useCallback((patch: Partial<Omit<PlayerSettings, "bpm">>) => setSettings((s) => ({ ...s, ...patch })), []);
+  const setMixLevel = useCallback((inst: Instrument, level: number) => setSettings((s) => ({ ...s, mix: { ...s.mix, [inst]: level } })), []);
+  const resetMix = useCallback(() => setSettings((s) => ({ ...s, mix: {} })), []);
 
   return {
     settings,
     update,
+    setMixLevel,
+    resetMix,
     playing: mine && pb.playing,
     paused: mine && pb.paused,
     active: mine && pb.active,
