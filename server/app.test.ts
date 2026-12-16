@@ -15,7 +15,7 @@ beforeAll(async () => {
     server = createApp(db).listen(0, () => r());
   });
   base = `http://localhost:${(server.address() as { port: number }).port}/api`;
-});
+}, 30_000); // PGlite cold start can exceed the 10 s default on a busy machine
 afterAll(async () => {
   server.close();
   await db.close();

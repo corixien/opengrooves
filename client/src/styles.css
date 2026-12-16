@@ -445,3 +445,66 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 }
 .form > * { min-width: 0; }
 .form input, .form textarea { width: 100%; max-width: 100%; }
+
+/* phone landscape (short screen): the top bar and the player dock become narrow icon rails on the
+   right; each unfolds on tap, and only one at a time (the dock hides the top bar while it is open) */
+.rail-menu { display: none; }
+.player .glyph { display: inline; }
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --rail: 3.4rem; --rail-open: min(18.5rem, 80vw); --rail-gap: 0.4rem; }
+  #root { padding-right: calc(var(--rail) + var(--rail-gap) * 2); }
+  .topbar,
+  .dock {
+    position: fixed; right: var(--rail-gap); width: var(--rail); z-index: 40;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); overflow-y: auto;
+  }
+  .topbar { top: var(--rail-gap); max-height: calc(100dvh - 7.5rem); }
+  .topbar.open { width: var(--rail-open); }
+  .dock { bottom: var(--rail-gap); max-height: calc(100dvh - 2 * var(--rail-gap)); overflow-y: visible; }
+  html[data-drawer="dock"] .topbar { display: none; }
+  html[data-drawer="dock"] .dock { top: var(--rail-gap); width: var(--rail-open); max-height: none; overflow-y: auto; }
+
+  /* top bar as a column of icons; open: full labels, language and theme */
+  .topbar .bar { flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.35rem; max-width: none; margin: 0; width: 100%; }
+  .topbar .spacer { display: none; }
+  .topbar .logo { font-size: 0; justify-content: center; }
+  .topbar nav { display: flex; flex-direction: column; gap: 0.35rem; order: 0; width: 100%; }
+  .topbar nav a { flex: none; height: 2.3rem; font-size: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; }
+  .topbar nav a::before { content: "⌂"; font-size: 1.05rem; }
+  .topbar nav a:last-child::before { content: "+"; }
+  .topbar .select { display: none; }
+  .topbar .rail-menu { display: inline-flex; width: 100%; height: 2.3rem; padding: 0; justify-content: center; }
+  .topbar.open .logo { font-size: 1.15rem; justify-content: flex-start; }
+  .topbar.open nav a { font-size: 0.95rem; justify-content: flex-start; padding: 0 0.7rem; }
+  .topbar.open nav a::before { content: none; }
+  .topbar.open .select { display: block; width: 100%; }
+  .topbar.open .select-btn { width: 100%; min-width: 0; }
+
+  /* dock as a column: play and the fold button; open: tempo, sliders and options */
+  .player { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.35rem; max-width: none; margin: 0; }
+  .player .lbl { display: none; }
+  .player .play { min-width: 0; width: 100%; height: 2.4rem; padding: 0; justify-content: center; font-size: 0.95rem; }
+  .player .play.split { display: flex; flex-direction: column; min-width: 0; width: 100%; height: auto; }
+  .player .split button { flex: none; width: 100%; height: 2.2rem; }
+  .player .split button:first-child { border-radius: var(--r) var(--r) 0 0; }
+  .player .split button:last-child { border-radius: 0 0 var(--r) var(--r); }
+  .player .tempo,
+  .player .mixer,
+  .player .opts { display: none; }
+  .player .more { display: inline-flex; width: 100%; height: 2.3rem; padding: 0; justify-content: center; }
+  .player.open .more { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .player.open .lbl { display: inline; }
+  .player.open .play { font-size: 0.95rem; }
+  .player.open .play:not(.split) { padding: 0 0.5rem; }
+  .player.open .tempo { display: flex; min-width: 0; width: 100%; }
+  .player.open .tempo > span { display: inline; }
+  .player.open .tempo input[type="range"] { display: block; width: 100%; }
+  .player.open .mixer,
+  .player.open .opts { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .player .mix { flex: none; width: 100%; }
+  .player .mix input[type="range"] { flex: 1; width: auto; min-width: 0; }
+  .player .opt,
+  .player .field.inline { flex-wrap: wrap; }
+  .player .more { grid-column: auto; grid-row: auto; }
+}

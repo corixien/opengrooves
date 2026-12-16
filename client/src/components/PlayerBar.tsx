@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { MAX_BPM, MIN_BPM } from "../../../shared/groove";
 import { restart, toggle } from "../audio/playback";
+import { toggleDrawer, useDrawer } from "../drawer";
 import type { PlayerState } from "../audio/usePlayer";
 import { useI18n } from "../i18n";
 import { BpmInput } from "./BpmInput";
@@ -16,7 +16,9 @@ interface Props {
 export function PlayerBar({ player, bpm, onBpm }: Props) {
   const { t } = useI18n();
   const { settings: s, update, playing, paused, status } = player;
-  const [more, setMore] = useState(false); // phones: sliders and options fold away
+  const more = useDrawer() === "dock"; // phones: sliders and options fold away
+  const glyph = status === "loading" ? "…" : status === "error" ? "!" : playing ? "❚❚" : "▶";
+  const label = status === "loading" ? t("loadingSounds") : status === "error" ? t("soundsError") : playing ? t("pause") : t("play");
   return (
     <div className={`player${more ? " open" : ""}`}>
       {status === "ready" && paused ? (
@@ -29,8 +31,9 @@ export function PlayerBar({ player, bpm, onBpm }: Props) {
           </button>
         </div>
       ) : (
-        <button className="btn primary play" onClick={player.tap} disabled={status !== "ready"} aria-pressed={playing} title={t("playHint")}>
-          {status === "loading" ? t("loadingSounds") : status === "error" ? t("soundsError") : playing ? `❚❚ ${t("pause")}` : `▶ ${t("play")}`}
+        <button className="btn primary play" onClick={player.tap} disabled={status !== "ready"} aria-pressed={playing} title={t("playHint")} aria-label={label}>
+          <span className="glyph" aria-hidden="true">{glyph}</span>
+          <span className="lbl">{label}</span>
         </button>
       )}
 
@@ -100,7 +103,7 @@ export function PlayerBar({ player, bpm, onBpm }: Props) {
           />
         </div>
       </div>
-      <button className="btn icon more" onClick={() => setMore(!more)} aria-expanded={more} aria-label={t("moreOptions")} title={t("moreOptions")}>
+      <button className="btn icon more" onClick={() => toggleDrawer("dock")} aria-expanded={more} aria-label={t("moreOptions")} title={t("moreOptions")}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7" />
           <circle cx="10.5" cy="4.5" r="1.5" />

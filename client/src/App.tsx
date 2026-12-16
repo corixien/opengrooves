@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { useSpaceHotkey } from "./audio/playback";
+import { toggleDrawer, useDrawer } from "./drawer";
 import { Select } from "./components/Select";
 import { useI18n, type Lang } from "./i18n";
 import { EditorPage } from "./pages/EditorPage";
@@ -16,14 +17,18 @@ export function App() {
   const { t, lang, setLang } = useI18n();
   const [theme, setTheme] = useState<Theme>(initialTheme);
   useSpaceHotkey();
+  const drawer = useDrawer();
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     store.setTheme(theme);
   }, [theme]);
+  useEffect(() => {
+    document.documentElement.dataset.drawer = drawer;
+  }, [drawer]);
 
   return (
     <>
-      <header className="topbar">
+      <header className={`topbar${drawer === "menu" ? " open" : ""}`}>
         <div className="container bar">
           <Link to="/" className="logo">
             <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
@@ -61,6 +66,18 @@ export function App() {
               { value: "dark", label: t("themeDark") },
             ]}
           />
+          <button
+            type="button"
+            className="btn icon rail-menu"
+            aria-expanded={drawer === "menu"}
+            aria-label={t("menuToggle")}
+            title={t("menuToggle")}
+            onClick={() => toggleDrawer("menu")}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+            </svg>
+          </button>
         </div>
       </header>
       <Routes>
