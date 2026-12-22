@@ -64,8 +64,15 @@ const focusIds = z
   .transform((s) => (s ? s.split(",") : []))
   .pipe(z.array(z.string().regex(FOCUS_ID)).max(10));
 
+const idList = z
+  .string()
+  .optional()
+  .transform((s) => (s ? s.split(",").filter(Boolean) : []))
+  .pipe(z.array(z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(500));
+
 const listQuery = z.object({
   q: z.string().trim().max(80).default(""),
+  ids: idList,
   tags: csv(TAGS),
   focus: focusIds,
   difficulty: z.enum(DIFFICULTIES).optional(),
@@ -117,6 +124,7 @@ export function createApp(db: Db) {
       const like = arg(`%${p.q.replace(/[\\%_]/g, "\\$&")}%`);
       where.push(`(title ilike ${like} or author ilike ${like} or description ilike ${like})`);
     }
+    if (p.ids.length) where.push(`id = any(${arg(p.ids)}::text[])`);
     if (p.tags.length) where.push(`tags @> ${arg(JSON.stringify(p.tags))}::jsonb`);
     if (p.focus.length) where.push(`focus @> ${arg(JSON.stringify(p.focus))}::jsonb`);
     if (p.difficulty) where.push(`difficulty = ${arg(p.difficulty)}`);

@@ -508,3 +508,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   .player .field.inline { flex-wrap: wrap; }
   .player .more { grid-column: auto; grid-row: auto; }
 }
+
+/* offline: download / saved button on groove cards and in the detail header */
+.card { position: relative; }
+.save-btn { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; width: 2rem; height: 2rem; padding: 0; justify-content: center; background: var(--surface); }
+.save-btn.saved { color: var(--accent); border-color: var(--accent); }
+.save-btn:disabled { opacity: 0.45; }

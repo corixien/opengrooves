@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { useSpaceHotkey } from "./audio/playback";
 import { toggleDrawer, useDrawer } from "./drawer";
+import { startOffline } from "./offline";
 import { Select } from "./components/Select";
 import { useI18n, type Lang } from "./i18n";
 import { EditorPage } from "./pages/EditorPage";
@@ -25,6 +26,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.drawer = drawer;
   }, [drawer]);
+  useEffect(() => startOffline(), []);
 
   return (
     <>

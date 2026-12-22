@@ -6,6 +6,9 @@ import { I18nProvider } from "./i18n";
 import { OptionsProvider } from "./options";
 import "@fontsource-variable/lexend";
 import "./styles.css";
+import { registerSW } from "virtual:pwa-register";
+
+registerSW({ immediate: true }); // offline app shell: production builds only
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

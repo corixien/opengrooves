@@ -8,6 +8,7 @@ import { usePlays } from "../audio/playCount";
 import { useOptions } from "../options";
 import { NotationPreview } from "./Bars";
 import { Stat } from "./Stat";
+import { SaveButton } from "./SaveButton";
 
 export function GrooveCard({ g }: { g: Groove }) {
   const { t } = useI18n();
@@ -18,6 +19,7 @@ export function GrooveCard({ g }: { g: Groove }) {
   const plays = usePlays(g.id, g.plays);
   return (
     <article className={`card${playing ? " playing" : ""}`}>
+      <SaveButton g={g} />
       <div className="card-notes">
         <button
           className="card-play"

@@ -47,6 +47,8 @@ describe("grooves api", () => {
     expect(list.items.map((g: { title: string }) => g.title)).toEqual(["Funk Thing"]);
     list = await (await call("/grooves?q=basic")).json();
     expect(list.total).toBe(1);
+    list = await (await call(`/grooves?ids=${groove.id},unknown-id`)).json();
+    expect(list.items.map((g: { title: string }) => g.title)).toEqual(["Basic Rock"]);
 
     const like = await call(`/grooves/${groove.id}/like`, { method: "PUT", headers: { "x-client-id": "client-abc-123" } });
     expect((await like.json()).likes).toBe(1);

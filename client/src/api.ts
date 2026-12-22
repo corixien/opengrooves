@@ -1,4 +1,5 @@
 import type { Groove, GrooveInput } from "../../shared/groove";
+import type { GrooveFilter } from "../../shared/filters";
 import { store } from "./storage";
 
 export class ApiError extends Error {
@@ -16,16 +17,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
-export interface ListFilters {
-  q: string;
-  tags: string[];
-  focus: string[];
-  difficulty: string;
-  minBpm: string;
-  maxBpm: string;
-  minBars: string;
-  maxBars: string;
-  sort: "new" | "popular" | "played";
+export interface ListFilters extends GrooveFilter {
+  /** Only grooves saved on this device (the list is restricted to their ids). */
+  saved: boolean;
 }
 
 export interface FocusOption {
@@ -41,8 +35,9 @@ export interface ListResult {
 }
 
 export const api = {
-  list(f: ListFilters, page: number) {
+  list(f: ListFilters, page: number, ids?: string[]) {
     const p = new URLSearchParams();
+    if (ids) p.set("ids", ids.slice(0, 500).join(","));
     if (f.q) p.set("q", f.q);
     if (f.tags.length) p.set("tags", f.tags.join(","));
     if (f.focus.length) p.set("focus", f.focus.join(","));

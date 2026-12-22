@@ -11,17 +11,32 @@ import { PlayerBar } from "../components/PlayerBar";
 import { useI18n, type Key } from "../i18n";
 import { useOptions } from "../options";
 import { store } from "../storage";
+import { ApiError } from "../api";
+import { readOne, useOnline } from "../offline";
+import { SaveButton } from "../components/SaveButton";
 
 export function GroovePage() {
   const { id = "" } = useParams();
   const [g, setG] = useState<Groove | null>(null);
-  const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "missing" | "offline">("loading");
   useEffect(() => {
     setState("loading");
+    let alive = true;
     api.get(id).then(
-      (x) => (setG(x), setState("ok")),
-      () => setState("missing"),
+      (x) => alive && (setG(x), setState("ok")),
+      async (e) => {
+        if (!alive) return;
+        if (e instanceof ApiError && e.status === 404) return setState("missing");
+        // no connection: the saved copy, if there is one
+        const local = await readOne(id).catch(() => undefined);
+        if (!alive) return;
+        if (local) (setG(local), setState("ok"));
+        else setState("offline"); // no answer from the server and no saved copy
+      },
     );
+    return () => {
+      alive = false;
+    };
   }, [id]);
   const { t } = useI18n();
   const { focusLabel } = useOptions();
@@ -29,6 +44,13 @@ export function GroovePage() {
     if (state === "missing") engine.stop();
   }, [state]);
   if (state === "loading") return <main className="container"><p className="muted">{t("loading")}</p></main>;
+  if (state === "offline")
+    return (
+      <main className="container">
+        <p>{t("notSavedOffline")}</p>
+        <Link to="/" className="btn">{t("back")}</Link>
+      </main>
+    );
   if (state === "missing" || !g)
     return (
       <main className="container">
@@ -54,6 +76,7 @@ function Detail({ g }: { g: Groove }) {
   const [copied, setCopied] = useState(false);
   const player = usePlayer(g.bars, bpm, g.id);
   const plays = usePlays(g.id, g.plays);
+  const online = useOnline();
 
   useEffect(() => {
     api.myLikes().then((ids) => setLiked(ids.includes(g.id)), () => {});
@@ -113,16 +136,26 @@ function Detail({ g }: { g: Groove }) {
           </p>
         </div>
         <div className="head-actions">
-          <button className={`btn${liked ? " active" : ""}`} onClick={toggleLike} aria-pressed={liked}>
+          <SaveButton g={g} variant="detail" />
+          <button className={`btn${liked ? " active" : ""}`} onClick={toggleLike} aria-pressed={liked} disabled={!online}>
             ♥ {liked ? t("liked") : t("like")} · {likes}
           </button>
-          <Link className="btn" to={`/new?fork=${g.id}`}>{t("forkIt")}</Link>
+          {online ? (
+            <Link className="btn" to={`/new?fork=${g.id}`}>{t("forkIt")}</Link>
+          ) : (
+            <button className="btn" disabled>{t("forkIt")}</button>
+          )}
           <button className="btn" onClick={copyLink}>{copied ? t("linkCopied") : t("copyLink")}</button>
-          {token && <Link className="btn" to={`/edit/${g.id}`}>{t("editGroove")}</Link>}
+          {token &&
+            (online ? (
+              <Link className="btn" to={`/edit/${g.id}`}>{t("editGroove")}</Link>
+            ) : (
+              <button className="btn" disabled>{t("editGroove")}</button>
+            ))}
           {token ? (
             <button className="btn danger" onClick={remove}>{t("deleteGroove")}</button>
           ) : (
-            <button className="btn danger" onClick={() => setAsking(!asking)} disabled={sent}>
+            <button className="btn danger" onClick={() => setAsking(!asking)} disabled={sent || !online}>
               {sent ? t("requestSent") : t("requestDelete")}
             </button>
           )}
